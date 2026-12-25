@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn tập & Kiểm tra Vật lí 10 - HK1 (10A17HY)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        .formula {
+            font-family: 'Cambria Math', 'Times New Roman', serif;
+            background: #f0f9ff;
+            color: #0c4a6e;
+            padding: 0.25rem 0.6rem;
+            border-radius: 0.375rem;
+            border: 1px solid #bae6fd;
+            display: inline-block;
+            font-weight: 600;
+            margin: 0.15rem 0;
+        }
+        .accordion-content {
+            transition: max-height 0.25s ease-out, opacity 0.25s ease-out;
+        }
+        /* Hide number input arrows */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] { -moz-appearance: textfield; }
+        @keyframes pulse-red {
+            0%, 100% { background-color: #fee2e2; color: #b91c1c; border-color: #f87171; }
+            50% { background-color: #ef4444; color: #ffffff; border-color: #dc2626; }
+        }
+        .timer-danger {
+            animation: pulse-red 1s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Header & Navigation -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Vật lí 10 - Kết nối tri thức</h1>
+                        <p class="text-xs text-slate-500 font-medium">Lớp 10A17HY • Ôn tập HK1 (2026–2027)</p>
+                    </div>
+                </div>
+
+                <!-- Main Navigation Tabs -->
+                <nav class="flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
+                    <button id="tab-review" onclick="switchTab('review')" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-brand-700 shadow-sm">
+                        Ôn tập (Bài 1–18)
+                    </button>
+                    <button id="tab-exam" onclick="switchTab('exam')" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        Kiểm tra thử (2 đề)
+                    </button>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Sticky Exam Timer Bar (Visible only during active exam) -->
+        <div id="exam-timer-bar" class="hidden bg-brand-50 border-t border-brand-100 px-4 py-2">
+            <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <span id="active-exam-badge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-brand-600 text-white">Đề 1</span>
+                    <div id="timer-display" class="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white border border-brand-200 text-brand-800 font-mono font-bold text-base sm:text-lg shadow-xs">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span id="time-remaining">45:00</span>
+                    </div>
+                    <span class="text-xs sm:text-sm text-slate-600 font-medium hidden md:inline">
+                        Đã làm: <strong id="progress-count" class="text-brand-700">0</strong>/28 câu
+                    </span>
+                </div>
+                <button onclick="openSubmitModal()" class="px-4 py-1.5 sm:py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-bold rounded-lg shadow-sm transition-all flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    Nộp bài
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+        <!-- ================= SECTION 1: REVIEW ================= -->
+        <section id="section-review" class="space-y-5">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-r from-brand-700 to-brand-500 rounded-2xl p-5 sm:p-6 text-white shadow-md">
+                <h2 class="text-xl sm:text-2xl font-bold mb-1">Tổng hợp kiến thức cốt lõi HK1</h2>
+                <p class="text-brand-100 text-sm sm:text-base">Hệ thống ngắn gọn lý thuyết và công thức trọng tâm từ Bài 1 đến Bài 18 (SGK Vật lí 10 - Kết nối tri thức với cuộc sống).</p>
+            </div>
+
+            <!-- Search & Chapter Filter -->
+            <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                <div class="relative">
+                    <svg class="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input type="text" id="review-search" oninput="filterLessons()" placeholder="Tìm bài học, công thức (vd: rơi tự do, Newton, ma sát)..." 
+                        class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all">
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setChapterFilter('all')" data-chapter="all" class="chapter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-brand-600 text-white transition-all">Tất cả (18 bài)</button>
+                    <button onclick="setChapterFilter('1')" data-chapter="1" class="chapter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Chương I: Mở đầu</button>
+                    <button onclick="setChapterFilter('2')" data-chapter="2" class="chapter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Chương II: Động học</button>
+                    <button onclick="setChapterFilter('3')" data-chapter="3" class="chapter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Chương III: Động lực học</button>
+                </div>
+            </div>
+
+            <!-- Lessons Accordion List -->
+            <div id="lessons-container" class="space-y-3">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- ================= SECTION 2: EXAM ================= -->
+        <section id="section-exam" class="hidden space-y-6">
+            
+            <!-- Exam Selection Screen -->
+            <div id="exam-selector" class="space-y-5">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">Kiểm tra thử kết thúc Học kỳ 1</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mb-4">Cấu trúc đề thi bám sát định dạng mới nhất của Bộ GD&ĐT (năm học 2026–2027), thang điểm 10,0.</p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                        <div class="bg-blue-50 border border-blue-100 rounded-xl p-3.5">
+                            <div class="text-xs font-bold text-brand-700 uppercase">Phần I (4,5 điểm)</div>
+                            <div class="text-sm font-semibold text-slate-800 mt-0.5">18 câu Trắc nghiệm</div>
+                            <div class="text-xs text-slate-500">0,25 điểm / câu đúng</div>
+                        </div>
+                        <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-3.5">
+                            <div class="text-xs font-bold text-indigo-700 uppercase">Phần II (4,0 điểm)</div>
+                            <div class="text-sm font-semibold text-slate-800 mt-0.5">4 câu Đúng / Sai</div>
+                            <div class="text-xs text-slate-500">1 ý: 0,1 • 2 ý: 0,25 • 3 ý: 0,5 • 4 ý: 1,0</div>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-3.5">
+                            <div class="text-xs font-bold text-emerald-700 uppercase">Phần III (1,5 điểm)</div>
+                            <div class="text-sm font-semibold text-slate-800 mt-0.5">6 câu Trả lời ngắn</div>
+                            <div class="text-xs text-slate-500">0,25 điểm / câu đúng</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Exam 1 Card -->
+                        <div class="border-2 border-slate-200 hover:border-brand-500 rounded-2xl p-5 transition-all bg-slate-50 hover:bg-white flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="px-3 py-1 bg-brand-100 text-brand-800 text-xs font-bold rounded-full">Đề số 1</span>
+                                    <span class="text-xs font-semibold text-slate-500">⏱ 45 phút • 28 câu</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-slate-900 mb-1">Đề kiểm tra thử HK1 - Mã 101</h3>
+                                <p class="text-sm text-slate-600 mb-4">Tập trung kiến thức cơ bản, tính toán nhẹ nhàng từ Bài 1 đến Bài 18.</p>
+                            </div>
+                            <button onclick="startExam(1)" class="w-full py-3 bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold rounded-xl shadow-sm transition-all">
+                                Bắt đầu làm Đề số 1
+                            </button>
+                        </div>
+
+                        <!-- Exam 2 Card -->
+                        <div class="border-2 border-slate-200 hover:border-indigo-500 rounded-2xl p-5 transition-all bg-slate-50 hover:bg-white flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="px-3 py-1 bg-indigo-100 text-indigo-800 text-xs font-bold rounded-full">Đề số 2</span>
+                                    <span class="text-xs font-semibold text-slate-500">⏱ 45 phút • 28 câu</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-slate-900 mb-1">Đề kiểm tra thử HK1 - Mã 102</h3>
+                                <p class="text-sm text-slate-600 mb-4">Cấu trúc tương đương Đề 1, bổ sung bài tập vận dụng cơ bản ném ngang và lực ma sát.</p>
+                            </div>
+                            <button onclick="startExam(2)" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold rounded-xl shadow-sm transition-all">
+                                Bắt đầu làm Đề số 2
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Exam View -->
+            <div id="exam-active" class="hidden space-y-6">
+                <!-- Result Summary Card (Shown after submit) -->
+                <div id="exam-result-card" class="hidden bg-white rounded-2xl border-2 border-brand-500 shadow-lg p-5 sm:p-6 space-y-5">
+                    <div class="text-center">
+                        <span id="result-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase bg-brand-100 text-brand-700 mb-2">Hoàn thành bài thi</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900" id="result-total-score">0,00 / 10</h2>
+                        <p id="result-comment" class="text-sm sm:text-base font-medium text-slate-600 mt-1"></p>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                        <div class="bg-blue-50 rounded-xl p-3 border border-blue-100">
+                            <div class="text-xs text-slate-500 font-medium">Phần I (4,5đ)</div>
+                            <div id="res-p1" class="text-lg font-bold text-brand-700">0,00</div>
+                            <div id="res-p1-cnt" class="text-[11px] text-slate-500">0/18 câu</div>
+                        </div>
+                        <div class="bg-indigo-50 rounded-xl p-3 border border-indigo-100">
+                            <div class="text-xs text-slate-500 font-medium">Phần II (4,0đ)</div>
+                            <div id="res-p2" class="text-lg font-bold text-indigo-700">0,00</div>
+                            <div id="res-p2-cnt" class="text-[11px] text-slate-500">0/16 ý</div>
+                        </div>
+                        <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-100">
+                            <div class="text-xs text-slate-500 font-medium">Phần III (1,5đ)</div>
+                            <div id="res-p3" class="text-lg font-bold text-emerald-700">0,00</div>
+                            <div id="res-p3-cnt" class="text-[11px] text-slate-500">0/6 câu</div>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                            <div class="text-xs text-slate-500 font-medium">Thời gian làm</div>
+                            <div id="res-time" class="text-lg font-bold text-slate-800">00:00</div>
+                            <div class="text-[11px] text-slate-500">/ 45:00</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                        <button onclick="retryCurrentExam()" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-sm transition-all">
+                            🔄 Làm lại đề này
+                        </button>
+                        <button onclick="switchExamFromResult()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm transition-all">
+                            📝 Chuyển sang đề khác
+                        </button>
+                        <button onclick="backToExamSelector()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition-all">
+                            Quay lại chọn đề
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Questions Container -->
+                <div id="questions-wrapper" class="space-y-6">
+                    <!-- Part I -->
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between bg-brand-600 text-white px-4 py-3 rounded-xl shadow-xs">
+                            <h3 class="font-bold text-sm sm:text-base">PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn (18 câu • 4,5 điểm)</h3>
+                        </div>
+                        <div id="part1-container" class="space-y-4"></div>
+                    </div>
+
+                    <!-- Part II -->
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between bg-indigo-600 text-white px-4 py-3 rounded-xl shadow-xs">
+                            <h3 class="font-bold text-sm sm:text-base">PHẦN II. Câu trắc nghiệm Đúng / Sai (4 câu • 4,0 điểm)</h3>
+                        </div>
+                        <div id="part2-container" class="space-y-4"></div>
+                    </div>
+
+                    <!-- Part III -->
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-xs">
+                            <h3 class="font-bold text-sm sm:text-base">PHẦN III. Câu trắc nghiệm trả lời ngắn (6 câu • 1,5 điểm)</h3>
+                        </div>
+                        <div id="part3-container" class="space-y-4"></div>
+                    </div>
+                </div>
+
+                <!-- Bottom Submit Button -->
+                <div id="bottom-submit-area" class="pt-4 pb-8 flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                    <p class="text-sm text-slate-600">Hãy kiểm tra lại các câu chưa làm trước khi nộp bài nhé!</p>
+                    <button onclick="openSubmitModal()" class="w-full sm:w-auto px-8 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition-all">
+                        Nộp bài & Xem điểm
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Custom Confirm Modal (No native confirm/alert) -->
+    <div id="submit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+            <h3 class="text-lg font-bold text-slate-900">Xác nhận nộp bài?</h3>
+            <p class="text-sm text-slate-600" id="modal-message">Bạn có chắc chắn muốn nộp bài sớm và kết thúc lượt làm bài này không?</p>
+            <div class="flex gap-3 justify-end pt-2">
+                <button onclick="closeSubmitModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">
+                    Tiếp tục làm
+                </button>
+                <button onclick="confirmSubmitExam()" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700">
+                    Nộp bài ngay
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 mt-auto">
+        Tài liệu ôn tập nội bộ lớp <strong>10A17HY</strong> • Năm học 2026–2027 • Môn Vật lí 10 (Kết nối tri thức với cuộc sống)
+    </footer>
+
+    <script>
+        // ================= DATA: REVIEW LESSONS (BÀI 1 - 18) =================
+        const LESSONS_DATA = [
+            { ch: "1", num: 1, title: "Bài 1: Làm quen với Vật lí", content: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700"><li><strong>Đối tượng nghiên cứu:</strong> Các dạng vận động của vật chất (chất, trường), năng lượng và sự tương tác giữa chúng.</li><li><strong>Mục tiêu:</strong> Khám phá quy luật tổng quát nhất chi phối sự vận động của vật chất và năng lượng.</li><li><strong>Phương pháp nghiên cứu:</strong> Phương pháp thực nghiệm (đóng vai trò quyết định) và phương pháp mô hình.</li><li><strong>Các bước tiến trình nghiên cứu:</strong> Quan sát hiện tượng → Đặt câu hỏi → Hình thành giả thuyết → Kiểm tra giả thuyết → Kết luận.</li></ul>` },
+            { ch: "1", num: 2, title: "Bài 2: Các quy tắc an toàn trong phòng thực hành Vật lí", content: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700"><li><strong>An toàn điện:</strong> Đọc kỹ hướng dẫn, không chạm tay ướt vào ổ điện/dây hở, tắt nguồn trước khi lắp/tháo mạch điện.</li><li><strong>An toàn khi dùng thiết bị nhiệt, quang:</strong> Không nhìn trực tiếp vào tia laser, cẩn thận với đèn cồn/nguồn nhiệt cao.</li><li><strong>Biển báo phổ biến:</strong> Nguy cơ điện giật (tia sét), chất dễ cháy, chất ăn mòn, kính bảo hộ, lối thoát hiểm.</li></ul>` },
+            { ch: "1", num: 3, title: "Bài 3: Thực hành tính sai số trong phép đo. Ghi kết quả đo", content: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700"><li><strong>Phép đo trực tiếp & gián tiếp:</strong> Đo trực tiếp đọc thẳng trên dụng cụ; đo gián tiếp tính qua công thức.</li><li><strong>Giá trị trung bình:</strong> <span class="formula">Ā = (A₁ + A₂ + ... + Aₙ) / n</span></li><li><strong>Sai số tuyệt đối trung bình:</strong> <span class="formula">ΔĀ = (|Ā − A₁| + |Ā − A₂| + ... + |Ā − Aₙ|) / n</span></li><li><strong>Sai số tuyệt đối của phép đo:</strong> <span class="formula">ΔA = ΔĀ + ΔA_dc</span> (ΔA_dc thường bằng 1/2 hoặc 1 ĐCNN).</li><li><strong>Sai số tỉ đối:</strong> <span class="formula">δA = (ΔA / Ā) × 100%</span></li><li><strong>Cách ghi kết quả đo:</strong> <span class="formula">A = Ā ± ΔA</span></li></ul>` },
+            { ch: "2", num: 4, title: "Bài 4: Độ dịch chuyển và quãng đường đi được", content: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700"><li><strong>Quãng đường đi được (s):</strong> Đại lượng vô hướng, luôn không âm, phụ thuộc quỹ đạo.</li><li><strong>Độ dịch chuyển (d):</strong> Đại lượng vectơ nối từ vị trí đầu đến vị trí cuối. Có thể dương, âm hoặc bằng 0.</li><li>Khi vật chuyển động thẳng <strong>không đổi chiều</strong>: <span class="formula">d = s</span>.</li><li>Khi vật quay lại vị trí ban đầu: <span class="formula">d = 0</span>.</li></ul>` },
+            { ch: "2", num: 5, title: "Bài 5: Tốc độ và vận tốc", content: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700"><li><strong>Tốc độ trung bình (vô hướng):</strong> <span class="formula">v_tb = s / t</span></li><li><strong>Vận tốc trung bình (vectơ):</strong> <span class="formula">v⃗_tb = d⃗ / t</span> (độ lớn <span class="formula">v = d / t</span>)</li><li><strong>Tốc độ/vận tốc tức thời:</strong> Cho biết mức độ nhanh chậm tại một thời điểm (số chỉ tốc kế).</li><li><strong>Đổi đơn vị:</strong> <span class="formula">1 m/s = 3,6 km/h</span></li></ul>` },
+            { ch: "2", num: 6, title: "Bài 6: Thực hành: Đo tốc độ của vật chuyển động", content: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700"><li><strong>Thiết bị thường dùng:</strong> Cổng quang điện, đồng hồ đo thời gian hiện số, thước đo chiều dài.</li><li><strong>Đo tốc độ trung bình:</strong> Đo quãng đường s và thời gian t giữa 2 cổng quang → <span class="formula">v = s / t</span>.</li><li><strong>Đo tốc độ tức thời:</strong> Dùng 1 cổng quang và tấm chắn sáng có bề rộng nhỏ d → <span class="formula">v = d / Δt</span>.</li></ul>` },
+            { ch: "2", num: 7, title: "Bài 7: Đồ thị độ dịch chuyển – thời gian", content: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700"><li>Trong chuyển động thẳng đều, đồ thị (d - t) là một đường thẳng.</li><li><strong>Độ dốc (hệ số góc):</strong> Chính bằng vận tốc của vật: <span class="formula">v = Δd / Δt</span>.</li><li>Đồ thị nằm ngang song song trục thời gian → vật <strong>đứng yên</strong> (v = 0).</li><li>Đồ thị đi lên → vật đi theo chiều dương (v > 0); đi xuống → ngược chiều dương (v < 0).</li></ul>` },
+            { ch: "2", num: 8, title: "Bài 8: Chuyển động biến đổi. Gia tốc", content: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700"><li><strong>Gia tốc (a):</strong> Đại lượng vectơ đặc trưng cho sự thay đổi nhanh hay chậm của vận tốc.</li><li><strong>Công thức:</strong> <span class="formula">a = (v − v₀) / (t − t₀) = Δv / Δt</span> (đơn vị: m/s²).</li><li><strong>Chuyển động nhanh dần:</strong> a cùng dấu với v (<span class="formula">a·v > 0</span>).</li><li><strong>Chuyển động chậm dần:</strong> a trái dấu với v (<span class="formula">a·v < 0</span>).</li></ul>` },
+            { ch: "2", num: 9, title: "Bài 9: Chuyển động thẳng biến đổi đều", content: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700"><li>Là chuyển động thẳng có gia tốc <strong>không đổi</strong> theo thời gian (a = hằng số).</li><li><strong>1. Vận tốc:</strong> <span class="formula">v = v₀ + a·t</span></li><li><strong>2. Độ dịch chuyển:</strong> <span class="formula">d = v₀·t + ½·a·t²</span></li><li><strong>3. Công thức độc lập thời gian:</strong> <span class="formula">v² − v₀² = 2·a·d</span></li><li><strong>4. Độ dịch chuyển trung bình:</strong> <span class="formula">d = ½·(v₀ + v)·t</span></li></ul>` },
+            { ch: "2", num: 10, title: "Bài 10: Sự rơi tự do", content: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700"><li>Là sự rơi chỉ dưới tác dụng của <strong>trọng lực</strong>. Quỹ đạo thẳng đứng, chiều từ trên xuống.</li><li>Là chuyển động thẳng nhanh dần đều với <span class="formula">v₀ = 0</span> và gia tốc <span class="formula">a = g ≈ 9,8 m/s²</span> (hoặc 10 m/s²).</li><li><strong>Vận tốc rơi:</strong> <span class="formula">v = g·t</span></li><li><strong>Quãng đường (độ cao) rơi:</strong> <span class="formula">h = ½·g·t²</span></li><li><strong>Liên hệ độc lập thời gian:</strong> <span class="formula">v² = 2·g·h</span></li></ul>` },
+            { ch: "2", num: 11, title: "Bài 11: Thực hành: Đo gia tốc rơi tự do", content: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700"><li>Thả rơi một viên bi thép qua cổng quang điện, đo quãng đường s và thời gian rơi t.</li><li>Từ công thức <span class="formula">s = ½·g·t²</span> suy ra: <span class="formula">g = 2s / t²</span>.</li><li>Có thể vẽ đồ thị s theo t² để tìm gia tốc g từ độ dốc của đường thẳng.</li></ul>` },
+            { ch: "2", num: 12, title: "Bài 12: Chuyển động ném", content: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700"><li><strong>Chuyển động ném ngang</strong> (từ độ cao h, vận tốc ban đầu v₀ theo phương ngang):</li><li>Thời gian rơi chạm đất (chỉ phụ thuộc h): <span class="formula">t = √(2h / g)</span></li><li>Tầm xa (quãng đường theo phương ngang): <span class="formula">L = v₀·t = v₀·√(2h / g)</span></li><li>Tốc độ khi chạm đất: <span class="formula">v = √(v₀² + (g·t)²)</span></li></ul>` },
+            { ch: "3", num: 13, title: "Bài 13: Tổng hợp và phân tích lực. Cân bằng lực", content: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700"><li><strong>Quy tắc hình bình hành:</strong> <span class="formula">F⃗ = F⃗₁ + F⃗₂</span></li><li><strong>Độ lớn hợp lực:</strong> <span class="formula">F² = F₁² + F₂² + 2F₁F₂·cosα</span></li><li>Trường hợp đặc biệt: Cùng chiều → <span class="formula">F = F₁ + F₂</span>; Ngược chiều → <span class="formula">F = |F₁ − F₂|</span>; Vuông góc → <span class="formula">F = √(F₁² + F₂²)</span>.</li><li><strong>Điều kiện cân bằng:</strong> Hợp lực tác dụng lên vật bằng 0: <span class="formula">F⃗_hl = 0⃗</span>.</li></ul>` },
+            { ch: "3", num: 14, title: "Bài 14: Định luật 1 Newton", content: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700"><li><strong>Nội dung:</strong> Nếu một vật không chịu tác dụng của lực nào hoặc chịu tác dụng của các lực có hợp lực bằng 0, thì vật đang đứng yên sẽ tiếp tục đứng yên, đang chuyển động sẽ tiếp tục chuyển động thẳng đều.</li><li><strong>Quán tính:</strong> Tính chất bảo toàn trạng thái chuyển động (vận tốc) của vật. <strong>Khối lượng</strong> là đại lượng đặc trưng cho mức quán tính.</li></ul>` },
+            { ch: "3", num: 15, title: "Bài 15: Định luật 2 Newton", content: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700"><li><strong>Nội dung:</strong> Gia tốc của vật cùng hướng với lực tác dụng, tỉ lệ thuận với độ lớn lực và tỉ lệ nghịch với khối lượng của vật.</li><li><strong>Công thức:</strong> <span class="formula">a⃗ = F⃗ / m</span> hay <span class="formula">F = m·a</span> (đơn vị lực: Newton - N).</li><li><strong>Trọng lực:</strong> <span class="formula">P = m·g</span> (luôn hướng thẳng đứng xuống dưới).</li></ul>` },
+            { ch: "3", num: 16, title: "Bài 16: Định luật 3 Newton", content: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700"><li><strong>Nội dung:</strong> Trong mọi trường hợp, khi vật A tác dụng lên vật B một lực thì vật B cũng tác dụng lại vật A một lực. Hai lực này có cùng giá, cùng độ lớn nhưng ngược chiều.</li><li><strong>Công thức:</strong> <span class="formula">F⃗_AB = −F⃗_BA</span></li><li><strong>Lưu ý:</strong> Lực và phản lực đặt vào <strong>hai vật khác nhau</strong> nên không thể tự triệt tiêu nhau.</li></ul>` },
+            { ch: "3", num: 17, title: "Bài 17: Trọng lực và lực căng", content: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700"><li><strong>Trọng lực (P):</strong> Lực hấp dẫn Trái Đất tác dụng lên vật. <span class="formula">P = m·g</span>. Điểm đặt tại trọng tâm.</li><li><strong>Trọng lượng:</strong> Độ lớn của trọng lực tác dụng lên vật.</li><li><strong>Lực căng dây (T):</strong> Xuất hiện khi dây bị kéo căng, có phương dọc theo sợi dây, chiều chống lại xu hướng bị kéo dãn.</li></ul>` },
+            { ch: "3", num: 18, title: "Bài 18: Lực ma sát", content: `<ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700"><li><strong>Ma sát nghỉ:</strong> Giữ cho vật không trượt khi có ngoại lực tác dụng.</li><li><strong>Ma sát trượt:</strong> Xuất hiện ở mặt tiếp xúc cản trở vật trượt. Có phương tiếp tuyến, ngược chiều trượt.</li><li><strong>Công thức lực ma sát trượt:</strong> <span class="formula">F_ms = μ·N</span> (μ: hệ số ma sát trượt, N: độ lớn áp lực vuông góc mặt tiếp xúc).</li></ul>` }
+        ];
+
+        // ================= DATA: EXAMS (2 ĐỀ - MỖI ĐỀ 28 CÂU) =================
+        const EXAMS_DATA = {
+            1: {
+                title: "Đề số 1 - Mã 101",
+                part1: [
+                    { q: "Đối tượng nghiên cứu chủ yếu của Vật lí là gì?", opts: ["Cấu tạo của tế bào và cơ thể sống.", "Các dạng vận động của vật chất, năng lượng và sự tương tác giữa chúng.", "Các phản ứng hóa học của nguyên tử.", "Lịch sử phát triển của xã hội loài người."], ans: 1, exp: "Vật lí học nghiên cứu các dạng vận động của vật chất (chất, trường) và năng lượng." },
+                    { q: "Trong phòng thực hành Vật lí, hành động nào sau đây là KHÔNG an toàn?", opts: ["Đọc kỹ hướng dẫn trước khi làm thí nghiệm.", "Tắt nguồn điện trước khi lắp ráp mạch điện.", "Chạm tay ướt trực tiếp vào ổ cắm điện đang có điện.", "Đeo kính bảo hộ khi làm thí nghiệm quang học/laser."], ans: 2, exp: "Tay ướt làm giảm điện trở của da, chạm vào ổ điện rất dễ gây nguy cơ điện giật nguy hiểm." },
+                    { q: "Cách ghi kết quả đo đúng của một đại lượng A là:", opts: ["A = Ā ± ΔA", "A = Ā × ΔA", "A = Ā / ΔA", "A = ΔA ± Ā"], ans: 0, exp: "Kết quả đo luôn được viết dưới dạng A = Ā ± ΔA (giá trị trung bình ± sai số tuyệt đối)." },
+                    { q: "Đại lượng nào sau đây là đại lượng vectơ?", opts: ["Quãng đường đi được.", "Tốc độ trung bình.", "Thời gian.", "Độ dịch chuyển."], ans: 3, exp: "Độ dịch chuyển (d⃗) có cả độ lớn và hướng nên là đại lượng vectơ." },
+                    { q: "Một người chạy quanh sân vận động đúng 1 vòng dài 400 m rồi quay về đúng vạch xuất phát. Độ dịch chuyển của người đó bằng:", opts: ["400 m", "200 m", "0 m", "800 m"], ans: 2, exp: "Vị trí đầu và vị trí cuối trùng nhau nên độ dịch chuyển d = 0 m." },
+                    { q: "Đổi tốc độ 36 km/h sang đơn vị m/s ta được:", opts: ["10 m/s", "15 m/s", "20 m/s", "12,96 m/s"], ans: 0, exp: "Ta có: 36 km/h = 36 / 3,6 = 10 m/s." },
+                    { q: "Trên đồ thị độ dịch chuyển – thời gian (d – t), đường thẳng nằm ngang song song với trục thời gian cho biết vật đang:", opts: ["Chuyển động nhanh dần.", "Chuyển động thẳng đều.", "Đứng yên.", "Chuyển động chậm dần."], ans: 2, exp: "Độ dịch chuyển không thay đổi theo thời gian chứng tỏ vật đứng yên (v = 0)." },
+                    { q: "Đơn vị của gia tốc trong hệ SI là:", opts: ["m/s", "m/s²", "km/h", "N"], ans: 1, exp: "Gia tốc a = Δv/Δt có đơn vị là m/s²." },
+                    { q: "Một ô tô đang chuyển động thẳng nhanh dần đều theo chiều dương. Kết luận nào đúng?", opts: ["a > 0", "a < 0", "a = 0", "v < 0"], ans: 0, exp: "Chuyển động nhanh dần theo chiều dương (v > 0) thì a cùng dấu với v nên a > 0." },
+                    { q: "Công thức tính vận tốc của chuyển động thẳng biến đổi đều là:", opts: ["v = v₀ + a·t²", "v = v₀ + a·t", "v = v₀·t + ½a·t²", "v = a·t²"], ans: 1, exp: "Phương trình vận tốc trong chuyển động thẳng biến đổi đều là v = v₀ + a·t." },
+                    { q: "Sự rơi tự do là chuyển động:", opts: ["Thẳng đều.", "Thẳng chậm dần đều.", "Thẳng nhanh dần đều.", "Tròn đều."], ans: 2, exp: "Sự rơi tự do là chuyển động thẳng nhanh dần đều với vận tốc đầu v₀ = 0 và gia tốc g." },
+                    { q: "Trong chuyển động ném ngang từ độ cao h với vận tốc ban đầu v₀, thời gian rơi của vật phụ thuộc vào:", opts: ["Chỉ khối lượng m của vật.", "Chỉ vận tốc ném ban đầu v₀.", "Độ cao h và gia tốc rơi tự do g.", "Khối lượng m và độ cao h."], ans: 2, exp: "Thời gian rơi t = √(2h/g), chỉ phụ thuộc vào độ cao h và g." },
+                    { q: "Hai lực đồng quy có độ lớn F₁ = 6 N và F₂ = 8 N hợp với nhau góc 90°. Độ lớn hợp lực của chúng là:", opts: ["14 N", "2 N", "10 N", "7 N"], ans: 2, exp: "Hai lực vuông góc nên F = √(F₁² + F₂²) = √(6² + 8²) = 10 N." },
+                    { q: "Đại lượng đặc trưng cho mức quán tính của một vật là:", opts: ["Vận tốc.", "Khối lượng.", "Trọng lượng.", "Lực tác dụng."], ans: 1, exp: "Vật có khối lượng càng lớn thì mức quán tính càng lớn." },
+                    { q: "Một vật có khối lượng m = 2 kg chịu tác dụng của lực F = 10 N. Gia tốc của vật là:", opts: ["20 m/s²", "5 m/s²", "0,2 m/s²", "8 m/s²"], ans: 1, exp: "Theo định luật 2 Newton: a = F / m = 10 / 2 = 5 m/s²." },
+                    { q: "Theo định luật 3 Newton, lực và phản lực:", opts: ["Luôn cân bằng nhau vì cùng độ lớn ngược chiều.", "Đặt vào cùng một vật.", "Xuất hiện và mất đi đồng thời, đặt vào hai vật khác nhau.", "Có thể có độ lớn khác nhau."], ans: 2, exp: "Lực và phản lực luôn đặt vào 2 vật khác nhau (F⃗_AB = −F⃗_BA) nên không thể tự triệt tiêu." },
+                    { q: "Trọng lực tác dụng lên vật có khối lượng 5 kg tại nơi có g = 10 m/s² là:", opts: ["5 N", "15 N", "50 N", "0,5 N"], ans: 2, exp: "Ta có: P = m·g = 5 × 10 = 50 N." },
+                    { q: "Công thức tính độ lớn lực ma sát trượt là:", opts: ["F_ms = μ / N", "F_ms = μ · N", "F_ms = N / μ", "F_ms = m · μ"], ans: 1, exp: "Lực ma sát trượt có độ lớn tỉ lệ thuận với áp lực: F_ms = μ·N." }
+                ],
+                part2: [
+                    { q: "Một vật chuyển động thẳng nhanh dần đều không vận tốc đầu (v₀ = 0) với gia tốc a = 2 m/s².", items: [
+                        { text: "Vận tốc của vật sau 3 s là 6 m/s.", ans: true, exp: "v = v₀ + a·t = 0 + 2·3 = 6 m/s → Đúng." },
+                        { text: "Quãng đường vật đi được trong 3 s đầu là 12 m.", ans: false, exp: "s = ½·a·t² = ½·2·3² = 9 m (không phải 12 m) → Sai." },
+                        { text: "Trong chuyển động nhanh dần đều, gia tốc a không đổi theo thời gian.", ans: true, exp: "Định nghĩa chuyển động biến đổi đều: a = hằng số → Đúng." },
+                        { text: "Khi vận tốc đạt 10 m/s thì vật đã đi được quãng đường 25 m.", ans: true, exp: "v² - v₀² = 2as ⇒ s = 10² / (2·2) = 25 m → Đúng." }
+                    ]},
+                    { q: "Một hòn bi được thả rơi tự do không vận tốc đầu từ độ cao h = 20 m xuống đất tại nơi có g = 10 m/s².", items: [
+                        { text: "Quỹ đạo của sự rơi tự do là đường cong parabol.", ans: false, exp: "Sự rơi tự do có quỹ đạo là đường thẳng đứng → Sai." },
+                        { text: "Thời gian từ lúc thả đến khi chạm đất là 2 s.", ans: true, exp: "t = √(2h/g) = √(40/10) = 2 s → Đúng." },
+                        { text: "Tốc độ của hòn bi ngay khi chạm đất là 20 m/s.", ans: true, exp: "v = g·t = 10·2 = 20 m/s → Đúng." },
+                        { text: "Nếu tăng khối lượng hòn bi lên gấp đôi thì thời gian rơi giảm đi một nửa.", ans: false, exp: "Thời gian rơi tự do không phụ thuộc vào khối lượng của vật → Sai." }
+                    ]},
+                    { q: "Một vật có khối lượng m = 4 kg nằm yên trên mặt phẳng ngang. Tác dụng một lực kéo F = 12 N theo phương ngang làm vật chuyển động (bỏ qua mọi lực cản).", items: [
+                        { text: "Gia tốc của vật có độ lớn là 3 m/s².", ans: true, exp: "a = F / m = 12 / 4 = 3 m/s² → Đúng." },
+                        { text: "Vectơ gia tốc cùng hướng với vectơ lực kéo F.", ans: true, exp: "Theo định luật 2 Newton: a⃗ = F⃗/m nên a⃗ cùng hướng F⃗ → Đúng." },
+                        { text: "Nếu giảm khối lượng vật xuống còn 2 kg (giữ nguyên lực F) thì gia tốc của vật giảm một nửa.", ans: false, exp: "a = 12 / 2 = 6 m/s², gia tốc tăng gấp đôi → Sai." },
+                        { text: "Khi ngừng tác dụng lực F, vật sẽ tiếp tục chuyển động thẳng đều theo quán tính.", ans: true, exp: "Bỏ qua ma sát, khi F = 0 theo định luật 1 Newton vật sẽ giữ nguyên vận tốc (thẳng đều) → Đúng." }
+                    ]},
+                    { q: "Xét các lực cơ học thường gặp trong chương trình Vật lí 10:", items: [
+                        { text: "Trọng lực luôn có phương thẳng đứng và chiều hướng về tâm Trái Đất.", ans: true, exp: "Đây là đặc điểm cơ bản của trọng lực → Đúng." },
+                        { text: "Lực căng dây luôn đẩy hai đầu sợi dây ra xa nhau.", ans: false, exp: "Lực căng dây có tác dụng kéo, chống lại sự kéo dãn của dây → Sai." },
+                        { text: "Lực ma sát trượt luôn ngược chiều chuyển động tương đối của vật so với bề mặt tiếp xúc.", ans: true, exp: "Lực ma sát trượt cản trở chuyển động trượt → Đúng." },
+                        { text: "Hệ số ma sát trượt μ phụ thuộc vào bản chất và tình trạng của hai bề mặt tiếp xúc.", ans: true, exp: "Hệ số μ phụ thuộc vật liệu và độ nhám mặt tiếp xúc → Đúng." }
+                    ]}
+                ],
+                part3: [
+                    { q: "Một xe máy đi được quãng đường 90 km trong thời gian 2 giờ. Tốc độ trung bình của xe máy là bao nhiêu km/h?", ans: 45, unit: "km/h", exp: "v_tb = s / t = 90 / 2 = 45 km/h." },
+                    { q: "Một vật tăng tốc đều từ 2 m/s lên 10 m/s trong thời gian 4 giây. Gia tốc của vật là bao nhiêu m/s²?", ans: 2, unit: "m/s²", exp: "a = (v − v₀) / t = (10 − 2) / 4 = 2 m/s²." },
+                    { q: "Một quả bóng được thả rơi tự do từ độ cao h trong thời gian 3 s thì chạm đất (lấy g = 10 m/s²). Độ cao h là bao nhiêu mét?", ans: 45, unit: "m", exp: "h = ½·g·t² = ½·10·3² = 45 m." },
+                    { q: "Một vật được ném ngang với vận tốc v₀ = 15 m/s từ độ cao h = 20 m (lấy g = 10 m/s²). Tầm xa L của vật là bao nhiêu mét?", ans: 30, unit: "m", exp: "Thời gian rơi t = √(2h/g) = √(40/10) = 2 s. Tầm xa L = v₀·t = 15 × 2 = 30 m." },
+                    { q: "Hai lực đồng quy cùng phương, cùng chiều có độ lớn lần lượt là 12 N và 18 N. Độ lớn hợp lực của chúng là bao nhiêu N?", ans: 30, unit: "N", exp: "Cùng chiều nên F = F₁ + F₂ = 12 + 18 = 30 N." },
+                    { q: "Một thùng gỗ nặng m = 10 kg trượt trên sàn ngang có hệ số ma sát trượt μ = 0,2 (lấy g = 10 m/s²). Độ lớn lực ma sát trượt là bao nhiêu N?", ans: 20, unit: "N", exp: "Áp lực N = P = m·g = 10·10 = 100 N. Lực ma sát F_ms = μ·N = 0,2 × 100 = 20 N." }
+                ]
+            },
+            2: {
+                title: "Đề số 2 - Mã 102",
+                part1: [
+                    { q: "Phương pháp nghiên cứu nào đóng vai trò quyết định đối với sự ra đời và phát triển của Vật lí học?", opts: ["Phương pháp thống kê.", "Phương pháp thực nghiệm.", "Phương pháp suy luận chủ quan.", "Phương pháp so sánh."], ans: 1, exp: "Thực nghiệm là tiêu chuẩn kiểm chứng lý thuyết và đóng vai trò quyết định trong Vật lí." },
+                    { q: "Biển báo hình tam giác vàng viền đen có hình tia sét ở giữa cảnh báo điều gì?", opts: ["Chất dễ cháy.", "Nguy cơ điện giật.", "Chất độc hại.", "Nhiệt độ cao."], ans: 1, exp: "Biểu tượng tia sét màu đen trên nền vàng cảnh báo nguy cơ điện giật." },
+                    { q: "Sai số tỉ đối δA của phép đo được tính bằng công thức nào?", opts: ["δA = (ΔA / Ā) × 100%", "δA = (Ā / ΔA) × 100%", "δA = ΔA × Ā", "δA = Ā − ΔA"], ans: 0, exp: "Sai số tỉ đối là tỉ số giữa sai số tuyệt đối và giá trị trung bình (tính theo %)." },
+                    { q: "Một học sinh đi từ nhà đến trường cách 2 km theo đường thẳng rồi quay về nhà. Tổng quãng đường và độ dịch chuyển là:", opts: ["s = 4 km, d = 4 km", "s = 2 km, d = 0 km", "s = 4 km, d = 0 km", "s = 0 km, d = 4 km"], ans: 2, exp: "Quãng đường đi và về s = 2 + 2 = 4 km. Quay về đúng nhà nên độ dịch chuyển d = 0 km." },
+                    { q: "Tốc độ 15 m/s tương đương với bao nhiêu km/h?", opts: ["54 km/h", "45 km/h", "36 km/h", "60 km/h"], ans: 0, exp: "15 m/s = 15 × 3,6 = 54 km/h." },
+                    { q: "Số chỉ trên tốc kế gắn trên xe máy cho biết đại lượng nào?", opts: ["Tốc độ trung bình.", "Gia tốc của xe.", "Tốc độ tức thời.", "Quãng đường xe đã đi."], ans: 2, exp: "Tốc kế đo tốc độ tức thời tại thời điểm quan sát." },
+                    { q: "Độ dốc (hệ số góc) của đồ thị độ dịch chuyển – thời gian trong chuyển động thẳng đều cho biết:", opts: ["Gia tốc của vật.", "Vận tốc của vật.", "Khối lượng của vật.", "Lực tác dụng lên vật."], ans: 1, exp: "Hệ số góc của đồ thị (d - t) chính là vận tốc v = Δd / Δt." },
+                    { q: "Một vật chuyển động thẳng chậm dần đều theo chiều dương thì:", opts: ["a > 0 và v > 0", "a < 0 và v > 0", "a = 0 và v > 0", "a > 0 và v = 0"], ans: 1, exp: "Chậm dần đều thì gia tốc a trái dấu với vận tốc v (v > 0 ⇒ a < 0)." },
+                    { q: "Công thức liên hệ giữa vận tốc, gia tốc và độ dịch chuyển trong chuyển động thẳng biến đổi đều (không có t) là:", opts: ["v² − v₀² = 2·a·d", "v² + v₀² = 2·a·d", "v − v₀ = 2·a·d", "v² − v₀² = a·d"], ans: 0, exp: "Công thức độc lập thời gian: v² − v₀² = 2·a·d." },
+                    { q: "Tại một nơi gần mặt đất, gia tốc rơi tự do g thường được lấy xấp xỉ là:", opts: ["1 m/s²", "5,8 m/s²", "9,8 m/s² (hoặc 10 m/s²)", "98 m/s²"], ans: 2, exp: "Gia tốc rơi tự do gần mặt đất g ≈ 9,8 m/s² (thường làm tròn 10 m/s²)." },
+                    { q: "Một vật rơi tự do sau 2 s (lấy g = 10 m/s²) sẽ đạt tốc độ là:", opts: ["10 m/s", "20 m/s", "40 m/s", "5 m/s"], ans: 1, exp: "Ta có: v = g·t = 10 × 2 = 20 m/s." },
+                    { q: "Quỹ đạo của chuyển động ném ngang là đường:", opts: ["Thẳng đứng.", "Thẳng nằm ngang.", "Parabol.", "Tròn."], ans: 2, exp: "Chuyển động ném ngang có quỹ đạo là một nhánh parabol." },
+                    { q: "Điều kiện để một chất điểm cân bằng là hợp lực tác dụng lên nó phải:", opts: ["Hướng thẳng đứng lên trên.", "Có độ lớn bằng trọng lượng.", "Bằng không (F⃗_hl = 0⃗).", "Không đổi theo thời gian."], ans: 2, exp: "Chất điểm cân bằng khi hợp lực tác dụng bằng 0." },
+                    { q: "Khi ô tô đột ngột phanh gấp, hành khách ngồi trên xe có xu hướng ngả người về phía trước do:", opts: ["Trọng lực.", "Lực ma sát.", "Quán tính.", "Phản lực."], ans: 2, exp: "Hành khách có xu hướng bảo toàn vận tốc cũ về phía trước do quán tính." },
+                    { q: "Định luật 2 Newton được viết dưới dạng công thức là:", opts: ["F = m / a", "a = F · m", "F = m · a", "m = F · a"], ans: 2, exp: "Công thức định luật 2 Newton: F = m·a (hay a = F/m)." },
+                    { q: "Người A dùng lực 50 N đẩy vào tường. Theo định luật 3 Newton, tường sẽ đẩy lại người A một lực có độ lớn:", opts: ["0 N", "25 N", "50 N", "100 N"], ans: 2, exp: "Theo định luật 3 Newton, lực và phản lực có cùng độ lớn bằng 50 N." },
+                    { q: "Lực căng dây có phương:", opts: ["Vuông góc với sợi dây.", "Dọc theo sợi dây.", "Luôn thẳng đứng.", "Luôn nằm ngang."], ans: 1, exp: "Lực căng luôn hướng dọc theo sợi dây và chống lại sự kéo dãn." },
+                    { q: "Khi một vật nằm yên trên mặt phẳng nghiêng, lực giúp vật không bị trượt xuống là:", opts: ["Lực ma sát nghỉ.", "Lực ma sát lăn.", "Lực đẩy Ác-si-mét.", "Lực đàn hồi."], ans: 0, exp: "Lực ma sát nghỉ giữ cho vật đứng yên không bị trượt." }
+                ],
+                part2: [
+                    { q: "Một xe đạp đang chạy với vận tốc v₀ = 6 m/s thì hãm phanh chuyển động thẳng chậm dần đều với độ lớn gia tốc 2 m/s² (chọn chiều dương là chiều chuyển động).", items: [
+                        { text: "Gia tốc của xe đạp là a = −2 m/s².", ans: true, exp: "Chuyển động chậm dần đều theo chiều dương nên a < 0: a = −2 m/s² → Đúng." },
+                        { text: "Sau 3 giây thì xe đạp dừng lại hẳn.", ans: true, exp: "Khi dừng v = 0 ⇒ t = (0 − 6) / (−2) = 3 s → Đúng." },
+                        { text: "Quãng đường xe đi được kể từ lúc hãm phanh đến khi dừng lại là 18 m.", ans: false, exp: "s = (v² − v₀²) / (2a) = (0 − 36) / (−4) = 9 m (không phải 18 m) → Sai." },
+                        { text: "Tốc độ của xe đạp sau 1 giây hãm phanh là 4 m/s.", ans: true, exp: "v = v₀ + a·t = 6 − 2·1 = 4 m/s → Đúng." }
+                    ]},
+                    { q: "Một vật được ném theo phương ngang với vận tốc v₀ = 10 m/s từ độ cao h = 45 m so với mặt đất (lấy g = 10 m/s², bỏ qua sức cản không khí).", items: [
+                        { text: "Vận tốc theo phương ngang của vật luôn không đổi bằng 10 m/s.", ans: true, exp: "Theo phương Ox vật chuyển động thẳng đều với v_x = v₀ = 10 m/s → Đúng." },
+                        { text: "Thời gian vật bay trong không khí là 3 s.", ans: true, exp: "t = √(2h/g) = √(90/10) = 3 s → Đúng." },
+                        { text: "Tầm xa của vật là 45 m.", ans: false, exp: "L = v₀·t = 10 × 3 = 30 m (không phải 45 m) → Sai." },
+                        { text: "Thành phần vận tốc theo phương thẳng đứng tăng dần đều theo thời gian.", ans: true, exp: "Theo phương Oy vật rơi tự do nên v_y = g·t tăng đều → Đúng." }
+                    ]},
+                    { q: "Hai lực đồng quy có độ lớn F₁ = 3 N và F₂ = 4 N cùng tác dụng vào một chất điểm.", items: [
+                        { text: "Hợp lực lớn nhất của hai lực này là 7 N.", ans: true, exp: "F_max = F₁ + F₂ = 3 + 4 = 7 N → Đúng." },
+                        { text: "Hợp lực nhỏ nhất của hai lực này là 1 N.", ans: true, exp: "F_min = |F₁ − F₂| = |3 − 4| = 1 N → Đúng." },
+                        { text: "Nếu hai lực vuông góc với nhau thì hợp lực có độ lớn bằng 5 N.", ans: true, exp: "F = √(3² + 4²) = 5 N → Đúng." },
+                        { text: "Hợp lực của hai lực này có thể có độ lớn bằng 8 N.", ans: false, exp: "Vì F ≤ F_max = 7 N nên không thể bằng 8 N → Sai." }
+                    ]},
+                    { q: "Một vật có khối lượng m = 2 kg chịu tác dụng của lực ma sát trượt khi kéo trên sàn ngang (μ = 0,25, lấy g = 10 m/s²).", items: [
+                        { text: "Trọng lượng của vật là 20 N.", ans: true, exp: "P = m·g = 2 × 10 = 20 N → Đúng." },
+                        { text: "Độ lớn áp lực N của vật lên sàn ngang bằng 20 N.", ans: true, exp: "Trên sàn ngang không có lực xiên góc nên N = P = 20 N → Đúng." },
+                        { text: "Độ lớn lực ma sát trượt là 5 N.", ans: true, exp: "F_ms = μ·N = 0,25 × 20 = 5 N → Đúng." },
+                        { text: "Để vật chuyển động thẳng đều thì lực kéo theo phương ngang phải bằng 10 N.", ans: false, exp: "Để thẳng đều thì F_kéo = F_ms = 5 N (không phải 10 N) → Sai." }
+                    ]}
+                ],
+                part3: [
+                    { q: "Trong thí nghiệm đo độ dài, kết quả trung bình là 10,0 cm và sai số tỉ đối là 2%. Sai số tuyệt đối Δl là bao nhiêu cm?", ans: 0.2, unit: "cm", exp: "Δl = δl × l̄ = 0,02 × 10,0 = 0,2 cm." },
+                    { q: "Một ô tô chuyển động thẳng đều với vận tốc 72 km/h. Quãng đường ô tô đi được trong 10 giây là bao nhiêu mét?", ans: 200, unit: "m", exp: "Đổi 72 km/h = 20 m/s. Quãng đường s = v·t = 20 × 10 = 200 m." },
+                    { q: "Một hòn đá rơi tự do xuống đất với tốc độ chạm đất là 30 m/s (lấy g = 10 m/s²). Thời gian rơi là bao nhiêu giây?", ans: 3, unit: "s", exp: "t = v / g = 30 / 10 = 3 s." },
+                    { q: "Một vật có khối lượng 5 kg chịu tác dụng của hợp lực 15 N. Gia tốc của vật là bao nhiêu m/s²?", ans: 3, unit: "m/s²", exp: "a = F / m = 15 / 5 = 3 m/s²." },
+                    { q: "Treo một quả nặng có khối lượng 1,5 kg vào đầu một sợi dây thẳng đứng và giữ cân bằng (g = 10 m/s²). Độ lớn lực căng dây là bao nhiêu N?", ans: 15, unit: "N", exp: "Khi cân bằng: T = P = m·g = 1,5 × 10 = 15 N." },
+                    { q: "Một lực kéo F = 14 N tác dụng lên vật có khối lượng 2 kg đang nằm yên trên sàn ngang có lực ma sát trượt F_ms = 4 N. Gia tốc của vật là bao nhiêu m/s²?", ans: 5, unit: "m/s²", exp: "a = (F − F_ms) / m = (14 − 4) / 2 = 5 m/s²." }
+                ]
+            }
+        };
+
+        // ================= STATE =================
+        let currentChapterFilter = 'all';
+        let activeExamId = null;
+        let timerInterval = null;
+        let timeLeftSeconds = 45 * 60; // 45:00
+        let examSubmitted = false;
+        let userAnswers = { part1: {}, part2: {}, part3: {} };
+
+        // ================= INIT =================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderLessons();
+        });
+
+        // ================= NAVIGATION =================
+        function switchTab(tab) {
+            const reviewSec = document.getElementById('section-review');
+            const examSec = document.getElementById('section-exam');
+            const tabReview = document.getElementById('tab-review');
+            const tabExam = document.getElementById('tab-exam');
+            const timerBar = document.getElementById('exam-timer-bar');
+
+            if (tab === 'review') {
+                reviewSec.classList.remove('hidden');
+                examSec.classList.add('hidden');
+                tabReview.className = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-brand-700 shadow-sm";
+                tabExam.className = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900";
+                timerBar.classList.add('hidden');
+            } else {
+                reviewSec.classList.add('hidden');
+                examSec.classList.remove('hidden');
+                tabExam.className = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-brand-700 shadow-sm";
+                tabReview.className = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900";
+                if (activeExamId && !examSubmitted) {
+                    timerBar.classList.remove('hidden');
+                }
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ================= REVIEW FUNCTIONS =================
+        function setChapterFilter(ch) {
+            currentChapterFilter = ch;
+            document.querySelectorAll('.chapter-btn').forEach(btn => {
+                if (btn.dataset.chapter === ch) {
+                    btn.className = "chapter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-brand-600 text-white transition-all";
+                } else {
+                    btn.className = "chapter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all";
+                }
+            });
+            renderLessons();
+        }
+
+        function filterLessons() {
+            renderLessons();
+        }
+
+        function renderLessons() {
+            const query = document.getElementById('review-search').value.trim().toLowerCase();
+            const container = document.getElementById('lessons-container');
+            const filtered = LESSONS_DATA.filter(item => {
+                const matchCh = currentChapterFilter === 'all' || item.ch === currentChapterFilter;
+                const matchText = item.title.toLowerCase().includes(query) || item.content.toLowerCase().includes(query);
+                return matchCh && matchText;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500">Không tìm thấy bài học phù hợp.</div>`;
+                return;
+            }
+
+            const chLabels = { "1": "Chương I", "2": "Chương II", "3": "Chương III" };
+            const chColors = { "1": "bg-amber-100 text-amber-800", "2": "bg-blue-100 text-blue-800", "3": "bg-emerald-100 text-emerald-800" };
+
+            container.innerHTML = filtered.map((lesson, idx) => `
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+                    <button onclick="toggleAccordion(${lesson.num})" class="w-full px-4 sm:px-5 py-3.5 sm:py-4 text-left flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors">
+                        <div class="flex items-center gap-2.5 sm:gap-3 flex-wrap">
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${chColors[lesson.ch]}">${chLabels[lesson.ch]}</span>
+                            <span class="font-bold text-slate-900 text-sm sm:text-base">${lesson.title}</span>
+                        </div>
+                        <svg id="icon-lesson-${lesson.num}" class="w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200 ${idx === 0 && !query ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div id="content-lesson-${lesson.num}" class="${idx === 0 && !query ? '' : 'hidden'} px-4 sm:px-5 pb-4 pt-1 border-t border-slate-100 bg-slate-50/40">
+                        ${lesson.content}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleAccordion(num) {
+            const content = document.getElementById(`content-lesson-${num}`);
+            const icon = document.getElementById(`icon-lesson-${num}`);
+            content.classList.toggle('hidden');
+            icon.classList.toggle('rotate-180');
+        }
+
+        // ================= EXAM FUNCTIONS =================
+        function startExam(examId) {
+            activeExamId = examId;
+            examSubmitted = false;
+            timeLeftSeconds = 45 * 60;
+            userAnswers = { part1: {}, part2: {}, part3: {} };
+
+            document.getElementById('exam-selector').classList.add('hidden');
+            document.getElementById('exam-active').classList.remove('hidden');
+            document.getElementById('exam-result-card').classList.add('hidden');
+            document.getElementById('bottom-submit-area').classList.remove('hidden');
+            document.getElementById('exam-timer-bar').classList.remove('hidden');
+            document.getElementById('active-exam-badge').textContent = `Đề số ${examId}`;
+            
+            const timerBox = document.getElementById('timer-display');
+            timerBox.classList.remove('timer-danger');
+            updateTimerDisplay();
+            updateProgressCount();
+            renderExamQuestions(EXAMS_DATA[examId]);
+
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (timeLeftSeconds > 0) {
+                    timeLeftSeconds--;
+                    updateTimerDisplay();
+                    if (timeLeftSeconds < 300) { // < 5 minutes warning
+                        document.getElementById('timer-display').classList.add('timer-danger');
+                    }
+                } else {
+                    clearInterval(timerInterval);
+                    finishExam(true);
+                }
+            }, 1000);
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(timeLeftSeconds / 60).toString().padStart(2, '0');
+            const s = (timeLeftSeconds % 60).toString().padStart(2, '0');
+            document.getElementById('time-remaining').textContent = `${m}:${s}`;
+        }
+
+        function updateProgressCount() {
+            const p1 = Object.keys(userAnswers.part1).length;
+            let p2 = 0;
+            Object.values(userAnswers.part2).forEach(obj => { if (Object.keys(obj).length === 4) p2++; });
+            const p3 = Object.keys(userAnswers.part3).length;
+            document.getElementById('progress-count').textContent = p1 + p2 + p3;
+        }
+
+        function renderExamQuestions(exam) {
+            // Part I
+            const p1Container = document.getElementById('part1-container');
+            const letters = ['A', 'B', 'C', 'D'];
+            p1Container.innerHTML = exam.part1.map((item, qIdx) => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs" id="p1-card-${qIdx}">
+                    <p class="font-semibold text-slate-900 text-sm sm:text-base mb-3">
+                        <span class="text-brand-700 font-bold">Câu ${qIdx + 1}:</span> ${item.q}
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        ${item.opts.map((opt, oIdx) => `
+                            <button onclick="answerPart1(${qIdx}, ${oIdx})" id="p1-btn-${qIdx}-${oIdx}"
+                                class="p-3 text-left rounded-xl border-2 border-slate-200 hover:border-brand-400 hover:bg-brand-50/40 text-sm transition-all flex items-start gap-2.5">
+                                <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${letters[oIdx]}</span>
+                                <span class="leading-snug">${opt}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="p1-exp-${qIdx}" class="hidden mt-3 p-3 rounded-xl text-xs sm:text-sm border"></div>
+                </div>
+            `).join('');
+
+            // Part II
+            const p2Container = document.getElementById('part2-container');
+            const subLabels = ['a', 'b', 'c', 'd'];
+            p2Container.innerHTML = exam.part2.map((item, qIdx) => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3" id="p2-card-${qIdx}">
+                    <p class="font-semibold text-slate-900 text-sm sm:text-base">
+                        <span class="text-indigo-700 font-bold">Câu ${qIdx + 1}:</span> ${item.q}
+                    </p>
+                    <div class="space-y-2.5">
+                        ${item.items.map((sub, sIdx) => `
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2" id="p2-sub-${qIdx}-${sIdx}">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                    <p class="text-sm text-slate-800"><strong class="text-indigo-700">${subLabels[sIdx]})</strong> ${sub.text}</p>
+                                    <div class="flex gap-2 shrink-0">
+                                        <button onclick="answerPart2(${qIdx}, ${sIdx}, true)" id="p2-btn-${qIdx}-${sIdx}-T" class="px-3.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-xs font-bold text-slate-700 hover:border-emerald-500 transition-all">Đúng</button>
+                                        <button onclick="answerPart2(${qIdx}, ${sIdx}, false)" id="p2-btn-${qIdx}-${sIdx}-F" class="px-3.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-xs font-bold text-slate-700 hover:border-rose-500 transition-all">Sai</button>
+                                    </div>
+                                </div>
+                                <div id="p2-exp-${qIdx}-${sIdx}" class="hidden text-xs p-2 rounded-lg border"></div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            // Part III
+            const p3Container = document.getElementById('part3-container');
+            p3Container.innerHTML = exam.part3.map((item, qIdx) => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3" id="p3-card-${qIdx}">
+                    <p class="font-semibold text-slate-900 text-sm sm:text-base">
+                        <span class="text-emerald-700 font-bold">Câu ${qIdx + 1}:</span> ${item.q}
+                    </p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" inputmode="decimal" id="p3-input-${qIdx}" placeholder="Nhập số..." 
+                            class="w-36 px-3.5 py-2 border-2 border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                        <span class="text-sm font-medium text-slate-500">${item.unit}</span>
+                        <button onclick="checkPart3(${qIdx})" id="p3-btn-${qIdx}" 
+                            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition-all">
+                            Kiểm tra
+                        </button>
+                    </div>
+                    <div id="p3-exp-${qIdx}" class="hidden p-3 rounded-xl text-xs sm:text-sm border"></div>
+                </div>
+            `).join('');
+        }
+
+        function answerPart1(qIdx, oIdx) {
+            if (examSubmitted || userAnswers.part1[qIdx] !== undefined) return;
+            const item = EXAMS_DATA[activeExamId].part1[qIdx];
+            const isCorrect = oIdx === item.ans;
+            userAnswers.part1[qIdx] = { choice: oIdx, correct: isCorrect };
+
+            // Lock buttons and style
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`p1-btn-${qIdx}-${i}`);
+                btn.disabled = true;
+                btn.classList.remove('hover:border-brand-400', 'hover:bg-brand-50/40');
+                if (i === item.ans) {
+                    btn.className = "p-3 text-left rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-sm font-semibold flex items-start gap-2.5";
+                } else if (i === oIdx && !isCorrect) {
+                    btn.className = "p-3 text-left rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 text-sm flex items-start gap-2.5";
+                } else {
+                    btn.className = "p-3 text-left rounded-xl border-2 border-slate-100 bg-slate-50 text-slate-400 text-sm flex items-start gap-2.5";
+                }
+            }
+
+            const exp = document.getElementById(`p1-exp-${qIdx}`);
+            exp.classList.remove('hidden');
+            if (isCorrect) {
+                exp.className = "mt-3 p-3 rounded-xl text-xs sm:text-sm border bg-emerald-50 border-emerald-200 text-emerald-900";
+                exp.innerHTML = `<strong>✅ Chính xác!</strong> ${item.exp}`;
+            } else {
+                exp.className = "mt-3 p-3 rounded-xl text-xs sm:text-sm border bg-rose-50 border-rose-200 text-rose-900";
+                exp.innerHTML = `<strong>❌ Chưa đúng!</strong> ${item.exp}`;
+            }
+            updateProgressCount();
+        }
+
+        function answerPart2(qIdx, sIdx, val) {
+            if (examSubmitted) return;
+            if (!userAnswers.part2[qIdx]) userAnswers.part2[qIdx] = {};
+            if (userAnswers.part2[qIdx][sIdx] !== undefined) return;
+
+            const sub = EXAMS_DATA[activeExamId].part2[qIdx].items[sIdx];
+            const isCorrect = val === sub.ans;
+            userAnswers.part2[qIdx][sIdx] = { choice: val, correct: isCorrect };
+
+            const btnT = document.getElementById(`p2-btn-${qIdx}-${sIdx}-T`);
+            const btnF = document.getElementById(`p2-btn-${qIdx}-${sIdx}-F`);
+            btnT.disabled = true;
+            btnF.disabled = true;
+
+            const chosenBtn = val ? btnT : btnF;
+            if (isCorrect) {
+                chosenBtn.className = "px-3.5 py-1.5 rounded-lg border-2 border-emerald-600 bg-emerald-600 text-white text-xs font-bold";
+            } else {
+                chosenBtn.className = "px-3.5 py-1.5 rounded-lg border-2 border-rose-600 bg-rose-600 text-white text-xs font-bold";
+            }
+
+            const exp = document.getElementById(`p2-exp-${qIdx}-${sIdx}`);
+            exp.classList.remove('hidden');
+            if (isCorrect) {
+                exp.className = "text-xs p-2 rounded-lg border bg-emerald-50 border-emerald-200 text-emerald-900";
+                exp.innerHTML = `<strong>✅ Đúng:</strong> ${sub.exp}`;
+            } else {
+                exp.className = "text-xs p-2 rounded-lg border bg-rose-50 border-rose-200 text-rose-900";
+                exp.innerHTML = `<strong>❌ Sai:</strong> ${sub.exp}`;
+            }
+            updateProgressCount();
+        }
+
+        function checkPart3(qIdx) {
+            if (examSubmitted || userAnswers.part3[qIdx] !== undefined) return;
+            const inputEl = document.getElementById(`p3-input-${qIdx}`);
+            const btnEl = document.getElementById(`p3-btn-${qIdx}`);
+            const rawVal = inputEl.value.trim().replace(',', '.');
+            if (rawVal === '' || isNaN(parseFloat(rawVal))) {
+                inputEl.classList.add('border-rose-500');
+                return;
+            }
+            inputEl.classList.remove('border-rose-500');
+
+            const item = EXAMS_DATA[activeExamId].part3[qIdx];
+            const numVal = parseFloat(rawVal);
+            const isCorrect = Math.abs(numVal - item.ans) < 0.01;
+            userAnswers.part3[qIdx] = { choice: numVal, correct: isCorrect };
+
+            inputEl.disabled = true;
+            btnEl.disabled = true;
+            btnEl.classList.add('opacity-50', 'cursor-not-allowed');
+
+            const exp = document.getElementById(`p3-exp-${qIdx}`);
+            exp.classList.remove('hidden');
+            if (isCorrect) {
+                inputEl.className = "w-36 px-3.5 py-2 border-2 border-emerald-500 bg-emerald-50 text-emerald-900 rounded-xl text-sm font-bold";
+                exp.className = "p-3 rounded-xl text-xs sm:text-sm border bg-emerald-50 border-emerald-200 text-emerald-900";
+                exp.innerHTML = `<strong>✅ Chính xác!</strong> ${item.exp}`;
+            } else {
+                inputEl.className = "w-36 px-3.5 py-2 border-2 border-rose-500 bg-rose-50 text-rose-900 rounded-xl text-sm font-bold";
+                exp.className = "p-3 rounded-xl text-xs sm:text-sm border bg-rose-50 border-rose-200 text-rose-900";
+                exp.innerHTML = `<strong>❌ Chưa đúng!</strong> Đáp án đúng là <strong>${String(item.ans).replace('.', ',')} ${item.unit}</strong>. ${item.exp}`;
+            }
+            updateProgressCount();
+        }
+
+        // ================= SUBMIT & RESULTS =================
+        function openSubmitModal() {
+            if (examSubmitted) return;
+            document.getElementById('submit-modal').classList.remove('hidden');
+        }
+
+        function closeSubmitModal() {
+            document.getElementById('submit-modal').classList.add('hidden');
+        }
+
+        function confirmSubmitExam() {
+            closeSubmitModal();
+            finishExam(false);
+        }
+
+        function finishExam(isTimeout) {
+            examSubmitted = true;
+            clearInterval(timerInterval);
+            document.getElementById('exam-timer-bar').classList.add('hidden');
+            document.getElementById('bottom-submit-area').classList.add('hidden');
+
+            const exam = EXAMS_DATA[activeExamId];
+
+            // Calculate Part I score (0.25 each)
+            let p1Correct = 0;
+            Object.values(userAnswers.part1).forEach(a => { if (a.correct) p1Correct++; });
+            const p1Score = p1Correct * 0.25;
+
+            // Calculate Part II score (GD&ĐT scale: 1->0.1, 2->0.25, 3->0.5, 4->1.0)
+            const p2Scale = [0, 0.1, 0.25, 0.5, 1.0];
+            let p2Score = 0;
+            let p2ItemsCorrect = 0;
+            for (let q = 0; q < exam.part2.length; q++) {
+                let cnt = 0;
+                if (userAnswers.part2[q]) {
+                    Object.values(userAnswers.part2[q]).forEach(a => { if (a.correct) cnt++; });
+                }
+                p2ItemsCorrect += cnt;
+                p2Score += p2Scale[cnt];
+            }
+
+            // Calculate Part III score (0.25 each)
+            let p3Correct = 0;
+            Object.values(userAnswers.part3).forEach(a => { if (a.correct) p3Correct++; });
+            const p3Score = p3Correct * 0.25;
+
+            const total = p1Score + p2Score + p3Score;
+            const timeSpent = 45 * 60 - timeLeftSeconds;
+            const sm = Math.floor(timeSpent / 60).toString().padStart(2, '0');
+            const ss = (timeSpent % 60).toString().padStart(2, '0');
+
+            // Render result
+            const fmt = (n) => n.toFixed(2).replace('.', ',');
+            document.getElementById('result-badge').textContent = isTimeout ? "Hết giờ làm bài!" : "Đã nộp bài kiểm tra";
+            document.getElementById('result-total-score').textContent = `${fmt(total)} / 10 điểm`;
+            document.getElementById('res-p1').textContent = fmt(p1Score);
+            document.getElementById('res-p1-cnt').textContent = `${p1Correct}/18 câu đúng`;
+            document.getElementById('res-p2').textContent = fmt(p2Score);
+            document.getElementById('res-p2-cnt').textContent = `${p2ItemsCorrect}/16 ý đúng`;
+            document.getElementById('res-p3').textContent = fmt(p3Score);
+            document.getElementById('res-p3-cnt').textContent = `${p3Correct}/6 câu đúng`;
+            document.getElementById('res-time').textContent = `${sm}:${ss}`;
+
+            let comment = "";
+            if (total >= 8.5) comment = "Xuất sắc! Em nắm rất chắc kiến thức HK1. Tiếp tục phát huy nhé!";
+            else if (total >= 7.0) comment = "Khá tốt! Hãy xem lại các câu sai để đạt điểm cao hơn trong kỳ thi thật.";
+            else if (total >= 5.0) comment = "Đạt yêu cầu! Em nên ôn lại phần công thức ở mục Ôn tập (Bài 1–18).";
+            else comment = "Cố gắng lên nhé! Hãy đọc kỹ lại lý thuyết cốt lõi và làm lại đề kiểm tra.";
+            document.getElementById('result-comment').textContent = comment;
+
+            // Lock all remaining inputs
+            document.querySelectorAll('#questions-wrapper button, #questions-wrapper input').forEach(el => {
+                el.disabled = true;
+            });
+
+            document.getElementById('exam-result-card').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function retryCurrentExam() {
+            startExam(activeExamId);
+        }
+
+        function switchExamFromResult() {
+            const nextId = activeExamId === 1 ? 2 : 1;
+            startExam(nextId);
+        }
+
+        function backToExamSelector() {
+            clearInterval(timerInterval);
+            activeExamId = null;
+            document.getElementById('exam-active').classList.add('hidden');
+            document.getElementById('exam-timer-bar').classList.add('hidden');
+            document.getElementById('exam-selector').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
